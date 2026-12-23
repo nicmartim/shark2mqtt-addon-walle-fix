@@ -18,6 +18,9 @@ RUN apt-get update \
 COPY run.sh /run.sh
 RUN chmod 755 /run.sh
 
+COPY patch_shark2mqtt.py /tmp/patch_shark2mqtt.py
+RUN python /tmp/patch_shark2mqtt.py && rm /tmp/patch_shark2mqtt.py
+
 ENV PYTHONUNBUFFERED=1
 
 ENTRYPOINT ["/run.sh"]
