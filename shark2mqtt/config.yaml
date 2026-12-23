@@ -1,5 +1,5 @@
 name: Shark2MQTT Wall-E Fix
-version: "1.0.16"
+version: "1.0.17"
 slug: shark2mqtt_walle_fix
 description: Bridge SharkNinja robot vacuums to Home Assistant via MQTT autodiscovery.
 url: https://github.com/nicmartim/shark2mqtt-addon-walle-fix
