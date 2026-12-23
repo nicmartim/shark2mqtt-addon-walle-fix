@@ -73,6 +73,29 @@ main_source = replace_once(
 # Robot_Room_List wins.
 # =========================================================
 
+# Seed stale room buttons BEFORE Home Assistant discovery runs.
+old_discovery = '''    devices_map[device.dsn] = device
+    await mqtt.publish_discovery(device)
+'''
+
+new_discovery = '''    devices_map[device.dsn] = device
+
+    # Seed the old Ayla room slugs before normal discovery
+    # calculates and deletes obsolete retained MQTT buttons.
+    if (
+        choice is not None
+        and choice[0] == "Skegox Robot_Room_List (floor ID differs from Ayla MARD)"
+    ):
+        if ayla is not None and ayla.rooms:
+            mqtt.seed_stale_room_buttons(device, ayla.rooms)
+
+    await mqtt.publish_discovery(device)
+'''
+
+main_source = replace_once(
+    main_source, old_discovery, new_discovery, "pre-discovery room cleanup"
+)
+
 old_map = '''    # Floor plan from whichever MARD supplied the rooms.
     await _publish_floor_plan(
         mqtt, config, device,
@@ -87,8 +110,6 @@ new_map = '''    # When the current Skegox room list wins over a stale Ayla
         choice is not None
         and choice[0] == "Skegox Robot_Room_List (floor ID differs from Ayla MARD)"
     ):
-        if ayla is not None and ayla.rooms:
-            mqtt.seed_stale_room_buttons(device, ayla.rooms)
         await mqtt.clear_map(device)
 
     # Only render a floor plan from the MARD that supplied the
